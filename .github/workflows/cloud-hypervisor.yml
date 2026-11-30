@@ -32,7 +32,7 @@ jobs:
         shell: bash
     steps:
       - name: Checkout cloud-hypervisor
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           repository: ${{ env.CH_REPO }}
           ref: ${{ env.CH_REF }}
@@ -62,7 +62,7 @@ jobs:
           BIN_DIR="target/${{ matrix.target }}/release"
           mkdir -p out
           cp "$BIN_DIR/cloud-hypervisor" "out/cloud-hypervisor-static${{ matrix.suffix }}"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: ch-${{ matrix.arch }}
           path: out/*
@@ -72,7 +72,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v8.0.2
         with:
           path: dist
           merge-multiple: true
