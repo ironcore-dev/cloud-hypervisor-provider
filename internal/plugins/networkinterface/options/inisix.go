@@ -11,8 +11,7 @@ import (
 	providerplugin "github.com/ironcore-dev/provider-utils/plugin"
 	"github.com/spf13/pflag"
 
-	//TODO update once published
-	"go.moehl.dev/ironcore/inisix"
+	"github.com/ironcore-dev/inisix"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 )
 
