@@ -210,18 +210,22 @@ func getNICStatus(nics []api.NetworkInterfaceStatus, name string) api.NetworkInt
 }
 
 func (r *MachineReconciler) deleteMachine(ctx context.Context, log logr.Logger, machine *api.Machine) error {
-	state, err := r.getMachineState(ctx, machine)
+	// Deletion must not depend on cloud-hypervisor answering: Delete terminates it regardless.
+	stateCtx, cancel := context.WithTimeout(ctx, vmm.APITimeout)
+	state, err := r.getMachineState(stateCtx, machine)
+	cancel()
 	if err != nil {
-		return err
+		log.V(1).Info("Failed to get machine state, terminating cloud-hypervisor", "error", err.Error())
 	}
 	log.V(1).Info("Got Machine state", "state", state)
 
 	if state == vmm.VMStateRunning {
 		log.V(1).Info("Power machine off")
-		if err := r.vmm.Stop(ctx, machine.ID); err != nil {
-			if !errors.Is(err, vmm.ErrNotFound) {
-				return fmt.Errorf("failed to power off machine: %w", err)
-			}
+		stopCtx, cancel := context.WithTimeout(ctx, vmm.APITimeout)
+		err := r.vmm.Stop(stopCtx, machine.ID)
+		cancel()
+		if err != nil {
+			log.V(1).Info("Failed to power off machine, terminating cloud-hypervisor", "error", err.Error())
 		}
 	}
 
