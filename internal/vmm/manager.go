@@ -25,6 +25,9 @@ import (
 const socketReadyTimeout = 10 * time.Second
 const terminateGracePeriod = 5 * time.Second
 
+// APITimeout bounds cloud-hypervisor API calls whose failure must not block deletion.
+const APITimeout = 5 * time.Second
+
 type ManagerOptions struct {
 	ChBinaryPath string
 	FirmwarePath string
@@ -652,7 +655,9 @@ func (m *Manager) Delete(ctx context.Context, instanceID string) error {
 	log := m.log.WithValues("instanceID", instanceID)
 
 	if apiClient, found := m.getInstance(instanceID); found {
-		resp, err := apiClient.DeleteVMWithResponse(ctx)
+		apiCtx, cancel := context.WithTimeout(ctx, APITimeout)
+		resp, err := apiClient.DeleteVMWithResponse(apiCtx)
+		cancel()
 		switch {
 		case err != nil:
 			log.V(1).Info("Failed to delete vm, terminating anyway", "error", err.Error())
